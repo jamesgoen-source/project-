@@ -1,0 +1,164 @@
+// App.jsx — Springfield Neighbor Association Event Board
+// Root component managing app state, view routing, and localStorage persistence
+// Views: "home" | "post" (no router needed — conditional rendering with useState)
+
+import { useState, useEffect } from "react";
+import Header from "./components/Header";
+import EventCard from "./components/EventCard";
+import PostEventForm from "./components/PostEventForm";
+import RSVPModal from "./components/RSVPModal";
+import { seedEvents } from "./data/seedEvents";
+import { sortByDateAsc } from "./utils/formatDate";
+
+const STORAGE_KEY = "sna-events-v1";
+
+// Load events from localStorage, falling back to seed data on first visit
+function loadEvents() {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) return JSON.parse(stored);
+  } catch {
+    // If localStorage is unavailable or corrupt, start fresh with seeds
+  }
+  return seedEvents;
+}
+
+export default function App() {
+  // "home" | "post" — which main view is visible
+  const [view, setView] = useState("home");
+
+  // All events, persisted to localStorage
+  const [events, setEvents] = useState(loadEvents);
+
+  // The event that has the RSVP modal open (null = closed)
+  const [rsvpEvent, setRsvpEvent] = useState(null);
+
+  // Persist events to localStorage whenever they change
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+    } catch {
+      // Silently fail if storage is full or blocked
+    }
+  }, [events]);
+
+  // ── Event handlers ────────────────────────────────────────────────────────
+
+  // Add a newly posted event to the list and return home
+  function handlePostEvent(newEvent) {
+    setEvents((prev) => [...prev, newEvent]);
+    setView("home");
+  }
+
+  // Open the RSVP modal for a specific event
+  function handleRsvpClick(event) {
+    setRsvpEvent(event);
+  }
+
+  // Add an RSVP to the matching event and close the modal
+  function handleRsvpSubmit(rsvpData) {
+    setEvents((prev) =>
+      prev.map((evt) =>
+        evt.id === rsvpEvent.id
+          ? { ...evt, rsvps: [...evt.rsvps, rsvpData] }
+          : evt
+      )
+    );
+    setRsvpEvent(null);
+  }
+
+  // ── Derived data ──────────────────────────────────────────────────────────
+
+  // Events sorted soonest-first for display on the board
+  const sortedEvents = sortByDateAsc(events);
+
+  // ── Render ────────────────────────────────────────────────────────────────
+
+  // "Post a Gathering" form view — full-page, no header
+  if (view === "post") {
+    return (
+      <PostEventForm
+        onSubmit={handlePostEvent}
+        onCancel={() => setView("home")}
+      />
+    );
+  }
+
+  // Home view — the neighborhood board
+  return (
+    <div
+      className="min-h-screen font-source-sans"
+      style={{ backgroundColor: "#FDF6EC" }}
+    >
+      {/* Sticky header with app title and Post button */}
+      <Header onPostClick={() => setView("post")} />
+
+      {/* Main board content */}
+      <main className="px-4 py-5 max-w-lg mx-auto flex flex-col gap-4">
+
+        {/* Section label — feels like a cork board header card */}
+        <div className="flex items-center gap-2">
+          <span className="text-base font-semibold" style={{ color: "#2D5016" }}>
+            📌 Upcoming Gatherings
+          </span>
+          <span
+            className="text-xs font-semibold rounded-full px-2 py-0.5"
+            style={{ backgroundColor: "#E8F0D8", color: "#2D5016" }}
+          >
+            {sortedEvents.length}
+          </span>
+        </div>
+
+        {/* Empty state — encouraging, friendly tone */}
+        {sortedEvents.length === 0 ? (
+          <div
+            className="rounded-2xl border-2 border-dashed px-6 py-10 text-center flex flex-col items-center gap-3"
+            style={{ borderColor: "#C8DDB0" }}
+          >
+            <span className="text-4xl">🏡</span>
+            <p className="font-playfair text-lg font-semibold" style={{ color: "#2D5016" }}>
+              The board is quiet...
+            </p>
+            <p className="text-sm" style={{ color: "#666" }}>
+              Be the first to bring the neighborhood together! Post a cookout,
+              a workday, a walk — anything goes.
+            </p>
+            <button
+              onClick={() => setView("post")}
+              className="mt-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+              style={{ backgroundColor: "#8B2500" }}
+            >
+              Post the First Gathering
+            </button>
+          </div>
+        ) : (
+          // Event cards list
+          sortedEvents.map((event) => (
+            <EventCard
+              key={event.id}
+              event={event}
+              onRsvpClick={handleRsvpClick}
+            />
+          ))
+        )}
+
+        {/* Footer credit */}
+        <p
+          className="text-center text-xs pt-4 pb-6"
+          style={{ color: "#AAA" }}
+        >
+          Springfield Neighbor Association · Springfield, VA
+        </p>
+      </main>
+
+      {/* RSVP Modal — rendered as overlay when an event is selected */}
+      {rsvpEvent && (
+        <RSVPModal
+          event={rsvpEvent}
+          onSubmit={handleRsvpSubmit}
+          onClose={() => setRsvpEvent(null)}
+        />
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+/* Springfield Neighbor Association — Community Board styles */
+
+body {
+  margin: 0;
+  background-color: #FDF6EC;
+  font-family: 'Source Sans 3', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+.font-playfair {
+  font-family: 'Playfair Display', serif;
+}
+
+.font-source-sans {
+  font-family: 'Source Sans 3', sans-serif;
+}
