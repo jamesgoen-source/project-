@@ -11,6 +11,8 @@ import { seedEvents } from "./data/seedEvents";
 import { sortByDateAsc } from "./utils/formatDate";
 
 const STORAGE_KEY = "sna-events-v1";
+const PASSWORD = "springvale";
+const AUTH_KEY = "sna-auth";
 
 // Load events from localStorage, falling back to seed data on first visit
 function loadEvents() {
@@ -23,9 +25,69 @@ function loadEvents() {
   return seedEvents;
 }
 
+function PasswordGate({ onUnlock }) {
+  const [input, setInput] = useState("");
+  const [error, setError] = useState(false);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (input === PASSWORD) {
+      sessionStorage.setItem(AUTH_KEY, "1");
+      onUnlock();
+    } else {
+      setError(true);
+      setInput("");
+    }
+  }
+
+  return (
+    <div
+      className="min-h-screen flex items-center justify-center font-source-sans"
+      style={{ backgroundColor: "#FDF6EC" }}
+    >
+      <div className="bg-white rounded-2xl shadow-md px-8 py-10 flex flex-col items-center gap-5 w-full max-w-sm mx-4">
+        <span className="text-4xl">🏡</span>
+        <h1 className="font-playfair text-2xl font-semibold" style={{ color: "#2D5016" }}>
+          Springfield Neighbor Association
+        </h1>
+        <p className="text-sm text-center" style={{ color: "#666" }}>
+          Enter the neighborhood password to access the event board.
+        </p>
+        <form onSubmit={handleSubmit} className="w-full flex flex-col gap-3">
+          <input
+            type="password"
+            value={input}
+            onChange={(e) => { setInput(e.target.value); setError(false); }}
+            placeholder="Password"
+            autoFocus
+            className="w-full rounded-xl border px-4 py-3 text-sm outline-none focus:ring-2"
+            style={{
+              borderColor: error ? "#8B2500" : "#C8DDB0",
+              ringColor: "#2D5016",
+            }}
+          />
+          {error && (
+            <p className="text-xs text-center" style={{ color: "#8B2500" }}>
+              Incorrect password. Please try again.
+            </p>
+          )}
+          <button
+            type="submit"
+            className="w-full rounded-xl py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            style={{ backgroundColor: "#2D5016" }}
+          >
+            Enter
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   // "home" | "post" — which main view is visible
   const [view, setView] = useState("home");
+  const [authed, setAuthed] = useState(() => sessionStorage.getItem(AUTH_KEY) === "1");
 
   // All events, persisted to localStorage
   const [events, setEvents] = useState(loadEvents);
@@ -78,6 +140,10 @@ export default function App() {
   const sortedEvents = sortByDateAsc(events);
 
   // ── Render ────────────────────────────────────────────────────────────────
+
+  if (!authed) {
+    return <PasswordGate onUnlock={() => setAuthed(true)} />;
+  }
 
   // "Post a Gathering" form view — full-page, no header
   if (view === "post") {
