@@ -50,6 +50,11 @@ export default function App() {
     setView("home");
   }
 
+  // Remove an event from the list by id
+  function handleDeleteEvent(eventId) {
+    setEvents((prev) => prev.filter((evt) => evt.id !== eventId));
+  }
+
   // Open the RSVP modal for a specific event
   function handleRsvpClick(event) {
     setRsvpEvent(event);
@@ -138,6 +143,7 @@ export default function App() {
               key={event.id}
               event={event}
               onRsvpClick={handleRsvpClick}
+              onDeleteClick={handleDeleteEvent}
             />
           ))
         )}

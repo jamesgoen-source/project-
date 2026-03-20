@@ -3,7 +3,7 @@
 
 import { formatDateTime } from "../utils/formatDate";
 
-export default function EventCard({ event, onRsvpClick }) {
+export default function EventCard({ event, onRsvpClick, onDeleteClick }) {
   const { title, date, time, location, hostFirst, hostLast, description, rsvps } = event;
 
   // Build a comma-separated list of attendee first names (up to 5, then "...")
@@ -66,15 +66,25 @@ export default function EventCard({ event, onRsvpClick }) {
         )}
       </div>
 
-      {/* RSVP button — full-width on mobile for easy tapping */}
-      <button
-        onClick={() => onRsvpClick(event)}
-        className="mt-1 w-full rounded-xl py-3 text-sm font-semibold font-source-sans text-white transition-opacity hover:opacity-90 active:opacity-80"
-        style={{ backgroundColor: "#2D5016" }}
-        aria-label={`RSVP to ${title}`}
-      >
-        RSVP
-      </button>
+      {/* Actions row: RSVP + Delete */}
+      <div className="mt-1 flex gap-2">
+        <button
+          onClick={() => onRsvpClick(event)}
+          className="flex-1 rounded-xl py-3 text-sm font-semibold font-source-sans text-white transition-opacity hover:opacity-90 active:opacity-80"
+          style={{ backgroundColor: "#2D5016" }}
+          aria-label={`RSVP to ${title}`}
+        >
+          RSVP
+        </button>
+        <button
+          onClick={() => onDeleteClick(event.id)}
+          className="rounded-xl px-4 py-3 text-sm font-semibold font-source-sans text-white transition-opacity hover:opacity-90 active:opacity-80"
+          style={{ backgroundColor: "#8B2500" }}
+          aria-label={`Delete ${title}`}
+        >
+          Delete
+        </button>
+      </div>
     </article>
   );
 }
